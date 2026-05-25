@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Prediccion diaria de lluvia | Cartagena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <p class="project-name">Sistema de Prediccion Climatica en Cartagena</p>
+      <p class="team">Ismael Luna Pascuales · Yandri Ortiz Pino · Jairo Valderrama</p>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Cartagena de Indias · Estacion 80022</p>
+          <h1>¿Llovera en el dia que deseas analizar?</h1>
+          <p class="intro">
+            Clasifica la intensidad diaria de lluvia usando el modelo J48 entrenado
+            con observaciones historicas de Meteostat entre 2021 y 2026.
+          </p>
+        </div>
+        <div class="legend" aria-label="Clases de prediccion">
+          <div><span class="drop none"></span><strong>Sin lluvia</strong><small>0 mm</small></div>
+          <div><span class="drop light"></span><strong>Lluvia ligera</strong><small>hasta 10 mm</small></div>
+          <div><span class="drop heavy"></span><strong>Lluvia fuerte</strong><small>10 mm o mas</small></div>
+        </div>
+      </section>
+
+      {% if setup_error %}
+      <aside class="service-alert" role="alert">
+        <strong>El modelo aun no esta activo.</strong>
+        <span>{{ setup_error }}</span>
+      </aside>
+      {% endif %}
+
+      <section class="workbench">
+        <form id="prediction-form" class="panel form-panel" novalidate>
+          <div class="panel-heading">
+            <p class="step">01 · Entrada diaria</p>
+            <h2>Variables meteorologicas</h2>
+            <p>Ingresa datos previstos u observados del dia a clasificar.</p>
+          </div>
+
+          <label class="field full">
+            <span>Fecha a evaluar</span>
+            <input required type="date" name="fecha" id="fecha">
+            <small>El mes y la temporada se calculan automaticamente.</small>
+          </label>
+
+          <div class="fields-grid">
+            <label class="field">
+              <span>Temperatura minima</span>
+              <div class="unit-field">
+                <input required type="number" step="0.1" min="15" max="35" name="tmin" placeholder="24.0">
+                <b>°C</b>
+              </div>
+            </label>
+            <label class="field">
+              <span>Temperatura maxima</span>
+              <div class="unit-field">
+                <input required type="number" step="0.1" min="20" max="45" name="tmax" placeholder="32.0">
+                <b>°C</b>
+              </div>
+            </label>
+            <label class="field">
+              <span>Temperatura promedio</span>
+              <div class="unit-field">
+                <input required type="number" step="0.1" min="15" max="40" name="tavg" placeholder="27.5">
+                <b>°C</b>
+              </div>
+            </label>
+            <label class="field">
+              <span>Velocidad del viento</span>
+              <div class="unit-field">
+                <input required type="number" step="0.1" min="0" max="100" name="wspd" placeholder="12.0">
+                <b>km/h</b>
+              </div>
+            </label>
+            <label class="field full">
+              <span>Presion atmosferica</span>
+              <div class="unit-field">
+                <input required type="number" step="0.1" min="970" max="1040" name="pres" placeholder="1008.5">
+                <b>hPa</b>
+              </div>
+            </label>
+          </div>
+
+          <p id="form-error" class="error-message" hidden></p>
+          <button class="predict-button" id="submit-button" type="submit" {% if not model_ready %}disabled{% endif %}>
+            <span>Calcular prediccion diaria</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <article id="result-panel" class="panel result-panel idle" aria-live="polite">
+          <p class="step">02 · Resultado del modelo</p>
+          <div class="result-empty" id="result-empty">
+            <div class="weather-mark" aria-hidden="true"></div>
+            <h2>Esperando datos</h2>
+            <p>Al realizar una prediccion, aqui aparecera el nivel estimado de lluvia.</p>
+          </div>
+          <div class="result-content" id="result-content" hidden>
+            <p id="result-date" class="result-date"></p>
+            <div class="result-heading">
+              <span id="result-icon" class="result-icon" aria-hidden="true"></span>
+              <div>
+                <p class="result-caption">Prediccion estimada</p>
+                <h2 id="result-label"></h2>
+              </div>
+            </div>
+            <p id="result-message" class="result-message"></p>
+            <div class="auto-values">
+              <div><span>Mes procesado</span><strong id="result-month"></strong></div>
+              <div><span>Temporada</span><strong id="result-season"></strong></div>
+            </div>
+            <div class="probabilities">
+              <p>Distribucion calculada por J48</p>
+              <div class="bar-row"><span>Sin lluvia</span><div><i id="bar-none"></i></div><b id="prob-none"></b></div>
+              <div class="bar-row"><span>Lluvia ligera</span><div><i id="bar-light"></i></div><b id="prob-light"></b></div>
+              <div class="bar-row"><span>Lluvia fuerte</span><div><i id="bar-heavy"></i></div><b id="prob-heavy"></b></div>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <p>Modelo J48 · Datos historicos Meteostat · La salida clasifica precipitacion diaria, no nubosidad visual.</p>
+    </footer>
+  </body>
+</html>
