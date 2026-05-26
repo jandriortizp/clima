@@ -3,3 +3,6 @@ __pycache__/
 .pytest_cache/
 *.pyc
 tools/runtime/
+*.pem
+*.log
+documentacion/Vista_interfaz_con_logo.png

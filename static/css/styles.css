@@ -44,6 +44,21 @@ body {
   margin: 0;
 }
 
+.brand {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+}
+
+.brand-logo {
+  border-radius: 10px;
+  box-shadow: 0 7px 18px rgba(8, 51, 76, 0.16);
+  display: block;
+  flex: 0 0 auto;
+  height: 48px;
+  width: 48px;
+}
+
 .project-name {
   color: var(--navy);
   font-weight: 800;
@@ -482,6 +497,11 @@ footer {
     align-items: flex-start;
     flex-direction: column;
     gap: 24px;
+  }
+
+  .brand-logo {
+    height: 44px;
+    width: 44px;
   }
 
   .workbench {

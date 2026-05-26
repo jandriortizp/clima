@@ -115,6 +115,10 @@ def style_cell_text(cell, color=None, bold=False, size=10):
 def add_table(doc, headers, rows, widths):
     table = doc.add_table(rows=1, cols=len(headers))
     table.style = "Table Grid"
+    header_properties = table.rows[0]._tr.get_or_add_trPr()
+    repeat_header = OxmlElement("w:tblHeader")
+    repeat_header.set(qn("w:val"), "true")
+    header_properties.append(repeat_header)
     header = table.rows[0].cells
     for cell, value in zip(header, headers):
         cell.text = value
@@ -264,7 +268,7 @@ def configure_document(doc):
     font(header.add_run("Guía técnica y de sustentación | Predicción de lluvia en Cartagena"), size=9, color=GRAY)
     footer = section.footer.paragraphs[0]
     footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    font(footer.add_run("Ismael Luna Pascuales · Yandri Ortiz Pino · Jairo Valderrama  |  "), size=9, color=GRAY)
+    font(footer.add_run("Ismael Luna Pascuales · Jandri Ortiz Pino · Jairo Valderrama  |  "), size=9, color=GRAY)
     field = OxmlElement("w:fldSimple")
     field.set(qn("w:instr"), "PAGE")
     footer._p.append(field)
@@ -289,7 +293,7 @@ def cover(doc):
         doc,
         ["Elemento", "Información"],
         [
-            ("Equipo", "Ismael Luna Pascuales, Yandri Ortiz Pino y Jairo Valderrama"),
+            ("Equipo", "Ismael Luna Pascuales, Jandri Ortiz Pino y Jairo Valderrama"),
             ("Fuente de datos", "Meteostat, estación 80022 - Aeropuerto Rafael Núñez, Cartagena"),
             ("Período", "2021 a 2026"),
             ("Modelo principal", "Árbol de decisión J48, entrenado y exportado desde Weka"),
@@ -610,7 +614,7 @@ def content(doc):
         ["Integrante", "Parte sugerida", "Mensaje principal"],
         [
             ("Ismael Luna Pascuales", "Introducción, problema y datos", "Por qué el proyecto es útil y de dónde vienen los registros."),
-            ("Yandri Ortiz Pino", "Limpieza, clase y entrenamiento Weka", "Cómo se evitó el error de prcp y por qué J48 es defendible."),
+            ("Jandri Ortiz Pino", "Limpieza, clase y entrenamiento Weka", "Cómo se evitó el error de prcp y por qué J48 es defendible."),
             ("Jairo Valderrama", "Código, demostración y conclusiones", "Cómo la web consume el modelo real y qué mejora sigue."),
         ],
         [2150, 3000, 4210],
@@ -688,7 +692,7 @@ def build():
     cover(doc)
     content(doc)
     doc.core_properties.title = "Guía técnica y de sustentación - Sistema de Predicción Diaria de Lluvia en Cartagena"
-    doc.core_properties.author = "Ismael Luna Pascuales; Yandri Ortiz Pino; Jairo Valderrama"
+    doc.core_properties.author = "Ismael Luna Pascuales; Jandri Ortiz Pino; Jairo Valderrama"
     doc.core_properties.subject = "Documentación del código, proceso y guion de exposición"
     doc.save(OUTPUT)
     print(OUTPUT)
